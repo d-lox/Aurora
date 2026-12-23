@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Aurora — flagship lossless music player with 10-band EQ, real-time visualizers, synced lyrics and ambient lighting.">
+<title>Aurora Music</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="ambient-home" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div id="app">
+  <main id="mainViews">
+
+    <!-- ============ HOME ============ -->
+    <section class="view active" id="view-home" data-view="home">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-logo" id="brandLogoHome"></div>
+          <div>
+            <div class="brand-name">Aurora</div>
+            <div class="brand-sub">Lossless Music</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="icon-btn" id="headerImportBtn" aria-label="Import music">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          </button>
+          <button class="icon-btn" id="headerSettingsBtn" aria-label="Open settings and EQ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <h1 class="greeting" id="greeting">Good evening</h1>
+      <p class="greeting-sub" id="greetingSub">Your library, in high fidelity.</p>
+
+      <div class="btn-row" style="margin-top:2px;">
+        <button class="btn-primary" id="importBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Import Music
+        </button>
+        <button class="btn-ghost" id="shuffleAllBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+          Shuffle
+        </button>
+      </div>
+
+      <div id="recentSection">
+        <h2 class="section-title">Recently Played <span class="count" id="recentCount"></span></h2>
+        <div class="rail" id="recentRail"></div>
+      </div>
+
+      <div id="quickSection">
+        <h2 class="section-title">Jump Back In</h2>
+        <div class="quick-grid" id="quickGrid"></div>
+      </div>
+
+      <h2 class="section-title">All Songs <span class="count" id="homeSongCount"></span></h2>
+      <div class="track-list" id="homeTrackList"></div>
+      <div id="homeEmpty"></div>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section class="view" id="view-library" data-view="library">
+      <header class="app-header">
+        <div class="brand"><div class="brand-logo" id="brandLogoLib"></div>
+          <div><div class="brand-name">Library</div><div class="brand-sub" id="librarySub">Your collection</div></div>
+        </div>
+        <button class="icon-btn" id="libraryImportBtn" aria-label="Import music">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <div class="segmented" id="libraryTabs" role="tablist">
+        <button data-tab="recent" class="active">Recently Played</button>
+        <button data-tab="songs">Songs</button>
+        <button data-tab="albums">Albums</button>
+        <button data-tab="artists">Artists</button>
+        <button data-tab="playlists">Playlists</button>
+        <button data-tab="folders">Folders</button>
+      </div>
+
+      <div id="libraryContent"></div>
+    </section>
+
+    <!-- ============ SEARCH ============ -->
+    <section class="view" id="view-search" data-view="search">
+      <header class="app-header">
+        <div class="brand"><div class="brand-logo" id="brandLogoSearch"></div>
+          <div><div class="brand-name">Search</div><div class="brand-sub">Instant filtering</div></div>
+        </div>
+      </header>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Songs, artists, albums, formats…" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear hidden" id="searchClearBtn" aria-label="Clear search">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="chips" id="formatChips">
+        <button class="chip active" data-format="all">All formats</button>
+        <button class="chip" data-format="FLAC">FLAC</button>
+        <button class="chip" data-format="M4A">M4A · Lossless</button>
+        <button class="chip" data-format="WAV">WAV</button>
+        <button class="chip" data-format="MP3">MP3</button>
+        <button class="chip" data-format="OGG">OGG / Opus</button>
+        <button class="chip" data-format="fav">♥ Favorites</button>
+      </div>
+
+      <h2 class="section-title"><span id="searchResultsTitle">Browse</span> <span class="count" id="searchCount"></span></h2>
+      <div class="track-list" id="searchResults"></div>
+      <div id="searchHint"></div>
+    </section>
+
+    <!-- ============ SETTINGS / EQ ============ -->
+    <section class="view" id="view-settings" data-view="settings">
+      <header class="app-header">
+        <div class="brand"><div class="brand-logo" id="brandLogoSettings"></div>
+          <div><div class="brand-name">Settings</div><div class="brand-sub">Audio · EQ · About</div></div>
+        </div>
+      </header>
+
+      <div class="settings-card glass-strong">
+        <div class="about-brand">
+          <div class="brand-logo" id="brandLogoAbout"></div>
+          <div>
+            <h3>Aurora Music</h3>
+            <p id="aboutVersion">Flagship lossless player</p>
+          </div>
+        </div>
+        <p class="card-sub" style="margin-bottom:0;">Offline-first, OLED-friendly and zero bloat. Your files stay on-device in IndexedDB — nothing is uploaded, ever.</p>
+      </div>
+
+      <div class="settings-card glass-strong" id="eqCard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M9 7v10M14 4v16M19 8v8"/></svg> Equaliser</h3>
+        <p class="card-sub">10-band parametric/graphic EQ · <span id="eqPresetLabel">Flat</span>. Changes apply live through the preamp → EQ → limiter chain.</p>
+        <div class="eq-presets" id="eqPresets"></div>
+        <div id="eqBands" style="margin-top:10px;"></div>
+        <div class="preamp-row">
+          <span class="band-freq" style="font-weight:700;color:var(--text-2);font-size:12.5px;">Preamp</span>
+          <input type="range" id="preampSlider" min="-12" max="12" step="0.5" value="0" aria-label="Preamp gain">
+          <span class="band-val mono" id="preampValue">0.0 dB</span>
+        </div>
+        <div class="custom-eq-row">
+          <button class="btn-ghost" id="saveEqProfileBtn" style="padding:9px 16px;font-size:13.5px;">Save as custom profile</button>
+        </div>
+        <div id="customEqList" style="margin-top:10px;"></div>
+        <div class="audio-info" id="audioInfo">Audio engine idle — press play to initialise the DAC path.</div>
+      </div>
+
+      <div class="settings-card glass-strong">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg> Playback &amp; Visuals</h3>
+        <p class="card-sub">Ambient lighting, beat-reactive glow and crossfade between tracks.</p>
+        <div class="setting-row">
+          <div><div class="s-label">Beat-reactive ambient glow</div><div class="s-sub">Pulses the artwork halo and mesh with sub-bass energy (20–120 Hz).</div></div>
+          <button class="switch on" id="toggleBeatGlow" role="switch" aria-checked="true" aria-label="Beat reactive glow"></button>
+        </div>
+        <div class="setting-row">
+          <div><div class="s-label">Crossfade</div><div class="s-sub">Smooth 2-second fade into the next track.</div></div>
+          <button class="switch" id="toggleCrossfade" role="switch" aria-checked="false" aria-label="Crossfade"></button>
+        </div>
+        <div class="setting-row">
+          <div><div class="s-label">Default visualiser</div><div class="s-sub">Opens in Now Playing. Change anytime from the Visualiser toggle.</div></div>
+          <button class="btn-ghost" id="vizDefaultBtn" style="padding:9px 15px;font-size:13px;">Bars</button>
+        </div>
+        <div class="setting-row">
+          <div><div class="s-label">Gapless preparation</div><div class="s-sub">Preloads the next track's metadata for seamless transitions where the format allows.</div></div>
+          <button class="switch on" id="toggleGapless" role="switch" aria-checked="true" aria-label="Gapless"></button>
+        </div>
+      </div>
+
+      <div class="settings-card glass-strong">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg> Music Library</h3>
+        <p class="card-sub">Import audio (MP3, FLAC, M4A/AAC/ALAC, WAV, OGG, Opus) and matching .lrc files. Drag &amp; drop anywhere in the app works too.</p>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn-primary" id="settingsImportBtn">Import Music</button>
+          <button class="btn-ghost" id="importLrcBtn">Import .LRC Lyrics</button>
+        </div>
+        <div class="setting-row" style="margin-top:8px;">
+          <div><div class="s-label">Library size</div><div class="s-sub" id="libraryStats">—</div></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="s-label" style="color:#ff6b81;">Clear library</div><div class="s-sub">Removes imported tracks and playlists from this device.</div></div>
+          <button class="btn-ghost btn-danger" id="clearLibraryBtn" style="padding:9px 15px;font-size:13px;">Clear</button>
+        </div>
+      </div>
+
+      <div class="settings-card glass-strong">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg> Shortcuts &amp; Gestures</h3>
+        <div class="setting-row"><div><div class="s-label">Swipe down on Now Playing</div><div class="s-sub">Close Now Playing</div></div><span class="kbd">gesture</span></div>
+        <div class="setting-row"><div><div class="s-label">Swipe artwork / mini-player</div><div class="s-sub">Skip next / previous track</div></div><span class="kbd">gesture</span></div>
+        <div class="setting-row"><div><div class="s-label">Space</div><div class="s-sub">Play / pause</div></div><span class="kbd">Space</span></div>
+        <div class="setting-row"><div><div class="s-label">Arrow keys</div><div class="s-sub">Next / previous track</div></div><span class="kbd">← →</span></div>
+        <div class="setting-row"><div><div class="s-label">Tap a lyric line</div><div class="s-sub">Seek to that moment</div></div><span class="kbd">tap</span></div>
+      </div>
+      <p class="dim" style="text-align:center;font-size:12px;padding:6px 0 10px;">Aurora · Made for listeners · v1.0.0</p>
+    </section>
+  </main>
+
+  <!-- Mini player -->
+  <div id="miniPlayer" class="glass" role="button" aria-label="Open Now Playing">
+    <div class="mini-art" id="miniArt"></div>
+    <div class="mini-meta">
+      <div class="mini-title" id="miniTitle">—</div>
+      <div class="mini-sub" id="miniSub">—</div>
+    </div>
+    <button class="mini-btn" id="miniNextBtn" aria-label="Next track">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.5v13l8.5-6.5L6 5.5Zm10.5 0h3v13h-3v-13Z"/></svg>
+    </button>
+    <button class="mini-btn primary" id="miniPlayBtn" aria-label="Play or pause">
+      <svg id="miniPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg>
+      <svg id="miniPauseIcon" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+    </button>
+    <div class="mini-progress"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav id="bottomNav" aria-label="Main navigation">
+    <button class="nav-btn active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-nav="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M8.5 4v13M8.5 17h11V5.5L8.5 8"/></svg>
+      Library
+    </button>
+    <button class="nav-btn" data-nav="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Search
+    </button>
+    <button class="nav-btn" data-nav="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M4 12h5M15 12h5"/></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<!-- ============ NOW PLAYING ============ -->
+<div id="nowPlaying" role="dialog" aria-label="Now Playing">
+  <div class="np-ambient" aria-hidden="true">
+    <div class="np-blob blob-1"></div>
+    <div class="np-blob blob-2"></div>
+    <div class="np-blob blob-3"></div>
+  </div>
+  <div class="np-edge-glow" aria-hidden="true"></div>
+
+  <div class="np-scroll" id="npScroll">
+    <div class="np-drag-handle" id="npDragHandle"></div>
+    <div class="np-topbar">
+      <button class="icon-btn" id="npCloseBtn" aria-label="Close Now Playing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="np-label">
+        <div class="np-now">Now Playing</div>
+        <div class="np-album-name" id="npAlbumTop">—</div>
+      </div>
+      <button class="icon-btn" id="npMoreBtn" aria-label="Track options">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+    </div>
+
+    <!-- Artwork + visualizer zone (hidden when lyrics open) -->
+    <div id="npArtZone">
+      <div class="np-art-wrap" id="npArtWrap">
+        <div class="np-art-orb" id="npArtOrbWrap"><canvas id="vizCanvasOrb"></canvas></div>
+        <div class="np-art" id="npArt"></div>
+      </div>
+      <div class="np-viz" id="npVizStrip"><canvas id="vizCanvas"></canvas></div>
+    </div>
+
+    <!-- Lyrics zone -->
+    <div class="lyrics-wrap hidden" id="lyricsWrap">
+      <div class="lyrics-scroll" id="lyricsScroll"></div>
+      <button id="lyricsResumeChip">Resume auto-scroll</button>
+    </div>
+
+    <div class="np-meta">
+      <div class="np-titles">
+        <div class="np-title" id="npTitle">—</div>
+        <div class="np-artist" id="npArtist">—</div>
+        <div class="np-album-line" id="npAlbumLine">—</div>
+        <div class="np-badges">
+          <span class="quality-badge" id="npQualityBadge"><span class="dot"></span><span id="npQualityText">—</span></span>
+          <span class="fmt-badge" id="npFormatBadge">—</span>
+        </div>
+      </div>
+      <div class="np-actions">
+        <button class="heart-btn" id="npFavBtn" aria-label="Favorite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="scrubber" id="scrubber">
+      <div class="scrub-preview" id="scrubPreview"></div>
+      <div class="scrub-track" id="scrubTrack">
+        <div class="scrub-rail"></div>
+        <div class="scrub-fill" id="scrubFill"></div>
+        <div class="scrub-thumb" id="scrubThumb"></div>
+      </div>
+      <div class="scrub-times">
+        <span id="timeElapsed">0:00</span>
+        <span id="timeRemaining">-0:00</span>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button class="t-btn t-small" id="npShuffleBtn" aria-label="Shuffle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+      </button>
+      <button class="t-btn" id="npPrevBtn" aria-label="Previous track">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5.5v13L9.5 12 18 5.5ZM7.5 5.5h-3v13h3v-13Z" transform="scale(-1,1) translate(-24,0)"/></svg>
+      </button>
+      <button class="t-btn t-play" id="npPlayBtn" aria-label="Play or pause">
+        <svg id="npPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5v14l11-7-11-7Z"/></svg>
+        <svg id="npPauseIcon" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <button class="t-btn" id="npNextBtn" aria-label="Next track">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.5v13l8.5-6.5L6 5.5Zm10.5 0h3v13h-3v-13Z"/></svg>
+      </button>
+      <button class="t-btn t-small" id="npRepeatBtn" aria-label="Repeat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span class="repeat-one-badge hidden" id="repeatOneBadge">1</span>
+      </button>
+    </div>
+
+    <div class="np-toggles">
+      <button class="np-toggle" id="toggleLyricsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7M7 17h4"/></svg>
+        Lyrics
+      </button>
+      <button class="np-toggle" id="toggleVizBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17v-6M8 17V5M13 17v-9M18 17V8M22 17H2"/></svg>
+        Visualiser
+      </button>
+      <button class="np-toggle" id="toggleEqBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M9 7v10M14 4v16M19 8v8"/></svg>
+        EQ / Audio
+      </button>
+      <button class="np-toggle" id="toggleQueueBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h12M4 12h12M4 18h12"/><path d="m17 15 4 3-4 3v-6Z" fill="currentColor" stroke="none"/></svg>
+        Queue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheets -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+<div class="sheet glass-strong" id="queueSheet" role="dialog" aria-label="Queue">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Up Next</div>
+  <div class="sheet-sub" id="queueSub">Your playing queue</div>
+  <div class="sheet-body"><div class="track-list" id="queueList"></div></div>
+</div>
+
+<div class="sheet glass-strong" id="vizSheet" role="dialog" aria-label="Visualiser mode">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Visualiser</div>
+  <div class="sheet-sub">Real-time FFT · 60 fps · pauses when backgrounded</div>
+  <div class="sheet-body" id="vizModeList"></div>
+</div>
+
+<div class="sheet glass-strong" id="eqSheet" role="dialog" aria-label="Equaliser quick settings">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">EQ / Audio</div>
+  <div class="sheet-sub">Live 10-band EQ with soft limiter · <span id="eqSheetPresetLabel">Flat</span></div>
+  <div class="sheet-body">
+    <div class="eq-presets" id="eqPresetsSheet"></div>
+    <div id="eqBandsSheet" style="margin-top:8px;"></div>
+    <div class="preamp-row">
+      <span style="font-weight:700;color:var(--text-2);font-size:12.5px;">Preamp</span>
+      <input type="range" id="preampSliderSheet" min="-12" max="12" step="0.5" value="0" aria-label="Preamp gain">
+      <span class="mono" id="preampValueSheet">0.0 dB</span>
+    </div>
+    <div class="audio-info" id="audioInfoSheet">—</div>
+    <div class="btn-row"><button class="btn-primary" id="eqSheetFullBtn" style="width:100%;">Open full audio settings</button></div>
+  </div>
+</div>
+
+<div class="sheet glass-strong" id="trackSheet" role="dialog" aria-label="Track options">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="trackSheetTitle">Track</div>
+  <div class="sheet-sub" id="trackSheetSub">—</div>
+  <div class="sheet-body" id="trackSheetBody"></div>
+</div>
+
+<div class="sheet glass-strong" id="confirmSheet" role="dialog" aria-label="Confirm">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="confirmTitle">Are you sure?</div>
+  <div class="sheet-sub" id="confirmSub"></div>
+  <div class="btn-row">
+    <button class="btn-ghost" id="confirmCancel" style="flex:1;">Cancel</button>
+    <button class="btn-primary" id="confirmOk" style="flex:1;background:#ff3b57;color:#fff;">Confirm</button>
+  </div>
+</div>
+
+<div id="toast" class="glass-strong"></div>
+
+<div id="dropOverlay">
+  <div class="drop-card">
+    <h2>Drop to import</h2>
+    <p>MP3 · FLAC · M4A · WAV · OGG · Opus · AAC<br>+ matching .lrc lyric files</p>
+  </div>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="fileInput" accept="audio/*,.flac,.alac,.wav,.m4a,.mp3,.ogg,.opus,.aac,.aif,.aiff,.webm" multiple hidden>
+<input type="file" id="folderInput" accept="audio/*,.flac,.alac,.wav,.m4a,.mp3,.ogg,.opus,.aac" multiple webkitdirectory hidden>
+<input type="file" id="lrcInput" accept=".lrc,.txt" multiple hidden>
+
+<audio id="audioEl" preload="metadata" playsinline></audio>
+<audio id="preloadEl" preload="metadata" playsinline class="hidden"></audio>
+
+<script src="js/library.js"></script>
+<script src="js/audio-engine.js"></script>
+<script src="js/visualizer.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Aurora logo">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="95%">
+      <stop offset="0%" stop-color="#1b1b2e"/>
+      <stop offset="55%" stop-color="#0a0a14"/>
+      <stop offset="100%" stop-color="#050508"/>
+    </radialGradient>
+    <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c5cff"/>
+      <stop offset="50%" stop-color="#00d4ff"/>
+      <stop offset="100%" stop-color="#37ffb0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff5c8a"/>
+      <stop offset="100%" stop-color="#ffb35c"/>
+    </linearGradient>
+    <linearGradient id="ribbon3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00d4ff"/>
+      <stop offset="100%" stop-color="#7c5cff"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="116.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round" filter="url(#soft)">
+    <path d="M62 300 C150 190 210 340 300 240 C360 174 410 210 452 158" stroke="url(#ribbon1)" stroke-width="34"/>
+    <path d="M66 350 C160 270 230 390 322 300 C378 246 420 272 456 224" stroke="url(#ribbon3)" stroke-width="22" opacity="0.75"/>
+    <path d="M70 252 C150 170 220 280 308 196 C366 142 414 164 450 120" stroke="url(#ribbon2)" stroke-width="16" opacity="0.9"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="132" cy="128" r="5" opacity="0.9"/>
+    <circle cx="388" cy="368" r="4" opacity="0.7"/>
+    <circle cx="330" cy="96" r="3.5" opacity="0.75"/>
+    <circle cx="108" cy="392" r="3.5" opacity="0.55"/>
+  </g>
+  <path d="M236 200 L236 312 L332 256 Z" fill="#ffffff" opacity="0.96"/>
+</svg>

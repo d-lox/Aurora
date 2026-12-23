@@ -1,0 +1,11 @@
+{
+  "appId": "com.aurora.music",
+  "appName": "Aurora",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

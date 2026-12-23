@@ -1,0 +1,15 @@
+{
+  "name": "Aurora Music",
+  "short_name": "Aurora",
+  "description": "Aurora — a flagship, Apple Music-inspired lossless music player with real-time EQ, visualizers, synced lyrics and ambient lighting.",
+  "id": "/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
