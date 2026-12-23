@@ -1,7 +1,7 @@
 {
   "appId": "com.aurora.music",
   "appName": "Aurora",
-  "webDir": ".",
+  "webDir": "dist",
   "server": {
     "androidScheme": "https"
   },

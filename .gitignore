@@ -1,4 +1,11 @@
 node_modules/
-android/
+dist/
 *.apk
+*.aab
 .DS_Store
+# Signing material — NEVER commit. The release keystore lives only in
+# GitHub Secrets (KEYSTORE_BASE64) and locally in ./keystore (gitignored).
+*.keystore
+keystore.properties
+android/keystore.properties
+keystore/
