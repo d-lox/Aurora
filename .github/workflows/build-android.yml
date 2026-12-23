@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Same applicationId + same signing key + increasing versionCode on every
+# build => each new APK installs OVER the previous one (no uninstall needed).
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build web assets (dist/)
+        run: npm run build:web
+
+      - name: Sync web assets into Android project
+        run: npx cap sync android
+
+      - name: Bump version (versionCode always increases)
+        run: |
+          VERSION_CODE=$((1000 + ${{ github.run_number }}))
+          VERSION_NAME=$(node -p "require('./package.json').version")
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Build signed release APK (falls back to debug if secrets unset)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Signing keystore found in secrets — building SIGNED release APK"
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/aurora-release.keystore
+            {
+              echo "storeFile=aurora-release.keystore"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+            cd android && ./gradlew assembleRelease --no-daemon
+          else
+            echo "WARNING: signing secrets not set — building DEBUG apk (updates will NOT install over a signed build)"
+            cd android && ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Upload APK artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
